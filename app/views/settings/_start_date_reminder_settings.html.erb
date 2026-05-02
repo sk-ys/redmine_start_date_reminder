@@ -1,0 +1,166 @@
+<fieldset>
+  <legend><%= l(:label_reminder_base_settings, scope: :start_date_reminder) %></legend>
+  <p>
+    <%= label_tag 'settings[start_date_reminder_enabled_cf_id]', l(:label_start_date_reminder_enabled_cf_id, scope: :start_date_reminder) %>
+    <%= number_field_tag 'settings[start_date_reminder_enabled_cf_id]', @settings['start_date_reminder_enabled_cf_id'], min: 1 %>
+  </p>
+  <p>
+    <%= label_tag 'settings[reminder_days_before_cf_id]', l(:label_reminder_days_before_cf_id, scope: :start_date_reminder) %>
+    <%= number_field_tag 'settings[reminder_days_before_cf_id]', @settings['reminder_days_before_cf_id'], min: 1 %>
+  </p>
+  <p>
+    <%= label_tag 'settings[reminder_target_issue_status_ids]', l(:label_reminder_target_issue_status, scope: :start_date_reminder) %>
+    <%= select_tag 'settings[reminder_target_issue_status_ids][]', options_from_collection_for_select(IssueStatus.all, 'id', 'name', @settings['reminder_target_issue_status_ids']), multiple: true %>
+  </p>
+</fieldset>
+<fieldset>
+  <legend><%= l(:label_reminder_email_settings, scope: :start_date_reminder) %></legend>
+  <p>
+    <%= label_tag 'settings[reminder_email_subject]', l(:label_reminder_email_subject, scope: :start_date_reminder) %>
+    <%= text_field_tag 'settings[reminder_email_subject]', @settings['reminder_email_subject'], size: 80, placeholder: l(:text_reminder_email_subject_placeholder, scope: :start_date_reminder), id: 'settings_reminder_email_subject' %>
+    <em class="info"><%= l(:text_reminder_email_template_keywords, scope: :start_date_reminder) %></em>
+    <span id="subject_validation_message"></span>
+  </p>
+  <p>
+    <%= label_tag 'settings[reminder_email_body_introduction]', l(:label_reminder_email_body_introduction, scope: :start_date_reminder) %>
+    <%= text_area_tag 'settings[reminder_email_body_introduction]', @settings['reminder_email_body_introduction'], id: 'settings_reminder_email_body_introduction', rows: 5, cols: 80 %>
+    <em class="info"><%= l(:text_reminder_email_template_keywords, scope: :start_date_reminder) %></em>
+    <span id="body_validation_message"></span>
+    <%= wikitoolbar_for 'settings_reminder_email_body_introduction' %>
+  </p>
+  <p>
+    <%= label_tag 'settings[reminder_email_target_types]', l(:label_reminder_email_target_types, scope: :start_date_reminder) %>
+    <%= select_tag 'settings[reminder_email_target_types][]', options_for_select([[l(:field_author), 'author'], [l(:field_assigned_to), 'assigned_to'], [l(:field_watcher), 'watcher'], [l(:label_custom_field), 'custom_field']], @settings['reminder_email_target_types']), multiple: true %>
+  </p>
+  <p>
+    <%= label_tag 'settings[reminder_email_target_user_custom_field_id]', l(:label_reminder_email_target_user_custom_field_id, scope: :start_date_reminder) %>
+    <%= number_field_tag 'settings[reminder_email_target_user_custom_field_id]', @settings['reminder_email_target_user_custom_field_id'], min: 1 %>
+  </p>
+  <p>
+    <%= label_tag 'settings[reminder_delivery_mode]', l(:label_reminder_delivery_mode, scope: :start_date_reminder) %>
+    <span class="inline-options">
+      <span class="inline-option">
+        <%= radio_button_tag 'settings[reminder_delivery_mode]', 'cc', @settings['reminder_delivery_mode'] != 'individual' %>
+        <%= label_tag 'settings_reminder_delivery_mode_cc', l(:label_reminder_delivery_mode_cc, scope: :start_date_reminder) %>
+      </span>
+       <span class="inline-option">
+        <%= radio_button_tag 'settings[reminder_delivery_mode]', 'individual', @settings['reminder_delivery_mode'] == 'individual' %>
+        <%= label_tag 'settings_reminder_delivery_mode_individual', l(:label_reminder_delivery_mode_individual, scope: :start_date_reminder) %>
+      </span>
+    </span>
+  </p>
+  <p>
+    <%= label_tag 'settings[reminder_notification_frequency]', l(:label_reminder_notification_frequency, scope: :start_date_reminder) %>
+    <span class="inline-options">
+      <span class="inline-option">
+        <%= radio_button_tag 'settings[reminder_notification_frequency]', 'exact', @settings['reminder_notification_frequency'] != 'every_time' %>
+        <%= label_tag 'settings_reminder_notification_frequency_exact', l(:label_reminder_notification_frequency_exact, scope: :start_date_reminder) %>
+      </span>
+       <span class="inline-option">
+        <%= radio_button_tag 'settings[reminder_notification_frequency]', 'every_time', @settings['reminder_notification_frequency'] == 'every_time' %>
+        <%= label_tag 'settings_reminder_notification_frequency_every_time', l(:label_reminder_notification_frequency_every_time, scope: :start_date_reminder) %>
+      </span>
+    </span>
+  </p>
+</fieldset>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const validKeywords = [
+    'days_before',
+    'issue_id',
+    'issue_subject',
+    'issue_status',
+    'issue_start_date',
+    'issue_project_name',
+    'issue_tracker_name'
+  ];
+
+  function validateTemplate(template, messageElementId) {
+    const messageElement = document.getElementById(messageElementId);
+
+    if (!template.trim()) {
+      messageElement.textContent = '';
+      messageElement.className = '';
+      return true;
+    }
+
+    // Find all %{...} patterns
+    const keywordPattern = /%\{([^}]+)\}/g;
+    let match;
+    let invalidKeywords = [];
+
+    while ((match = keywordPattern.exec(template)) !== null) {
+      const keyword = match[1];
+      if (!validKeywords.includes(keyword)) {
+        invalidKeywords.push(keyword);
+      }
+    }
+
+    if (invalidKeywords.length > 0) {
+      messageElement.textContent = '⚠️ <%= l(:text_invalid_keywords, scope: :start_date_reminder) %>: ' + invalidKeywords.map(keyword => `%{${keyword}}`).join(', ');
+      messageElement.className = 'error';
+      return false;
+    } else {
+      messageElement.textContent = '✓ <%= l(:text_template_valid, scope: :start_date_reminder) %>';
+      messageElement.className = 'success';
+      return true;
+    }
+  }
+
+  const subjectInput = document.getElementById('settings_reminder_email_subject');
+  const bodyInput = document.getElementById('settings_reminder_email_body_introduction');
+
+  if (subjectInput) {
+    subjectInput.addEventListener('input', function() {
+      validateTemplate(this.value, 'subject_validation_message');
+    });
+    // Initial validation
+    validateTemplate(subjectInput.value, 'subject_validation_message');
+  }
+
+  if (bodyInput) {
+    bodyInput.addEventListener('input', function() {
+      validateTemplate(this.value, 'body_validation_message');
+    });
+    // Initial validation
+    validateTemplate(bodyInput.value, 'body_validation_message');
+  }
+});
+</script>
+
+<style>
+#subject_validation_message,
+#body_validation_message {
+  display: block;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: bold;
+  width: fit-content;
+
+  &.success {
+    display: none;
+  }
+
+  &.error {
+    background-color: #fee;
+    color: #d33;
+    border: 1px solid #d33;
+  }
+}
+.tabular.settings .inline-option {
+  display: flex;
+  width: 100%;
+
+  label {
+    margin-left: 0.5em;
+    width: auto;
+  }
+  input {
+    inline-size: auto;
+  }
+}
+</style>
+

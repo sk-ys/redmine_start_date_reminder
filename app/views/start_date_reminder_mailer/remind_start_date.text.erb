@@ -1,0 +1,6 @@
+<%= @email_body_introduction %>
+
+<% if @email_body_introduction.present? %>
+----------------------------------------
+<% end %>
+<%= render partial: 'mailer/issue', formats: [:text], locals: { issue: @issue, user: @user, issue_url: issue_url(@issue) } %>

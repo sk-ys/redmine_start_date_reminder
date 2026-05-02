@@ -1,0 +1,22 @@
+# Japanese strings go here for Rails i18n
+ja:
+  start_date_reminder:
+    label_reminder_base_settings: "基本設定"
+    label_start_date_reminder_enabled_cf_id: "リマインド有効化用カスタムフィールドID"
+    label_reminder_days_before_cf_id: "開始日前リマインド日数カスタムフィールドID"
+    label_reminder_target_issue_status: "リマインド対象チケットのステータス"
+    label_reminder_email_settings: "リマインドメール設定"
+    label_reminder_email_subject: "件名"
+    label_reminder_email_body_introduction: "本文冒頭テキスト"
+    label_reminder_email_target_types: "送信対象"
+    label_reminder_email_target_user_custom_field_id: "送信対象ユーザーカスタムフィールドID"
+    text_reminder_email_template_keywords: "使用可能なキーワード: %{days_before}, %{issue_id}, %{issue_subject}, %{issue_status}, %{issue_start_date}, %{issue_project_name}, %{issue_tracker_name}"
+    text_reminder_email_subject_placeholder: "（空欄の場合、デフォルト形式が使用されます: [プロジェクト - トラッカー #ID] (ステータス) 件名）"
+    label_reminder_delivery_mode: "送信モード"
+    label_reminder_delivery_mode_cc: "CC を使用して一括でメールを送信"
+    label_reminder_delivery_mode_individual: "個別にメールを送信"
+    label_reminder_notification_frequency: "通知頻度"
+    label_reminder_notification_frequency_exact: "日数条件が一致した場合のみ通知"
+    label_reminder_notification_frequency_every_time: "日数条件以下であれば毎回通知"
+    text_invalid_keywords: "無効なキーワード"
+    text_template_valid: "テンプレートは有効です"
