@@ -3,10 +3,34 @@
   <p>
     <%= label_tag 'settings[start_date_reminder_enabled_cf_id]', l(:label_start_date_reminder_enabled_cf_id, scope: :start_date_reminder) %>
     <%= number_field_tag 'settings[start_date_reminder_enabled_cf_id]', @settings['start_date_reminder_enabled_cf_id'], min: 1 %>
+    <%= link_to sprite_icon('add', l(:label_open_enabled_custom_field_creation_page, scope: :start_date_reminder)),
+                new_custom_field_path(
+                  type: 'IssueCustomField',
+                  custom_field: {
+                    field_format: 'bool',
+                    name: l(:label_enabled_custom_field_name, scope: :start_date_reminder)
+                  }
+                ),
+                class: 'icon icon-add icon-only',
+                target: '_blank',
+                title: l(:label_open_enabled_custom_field_creation_page, scope: :start_date_reminder) %>
   </p>
   <p>
     <%= label_tag 'settings[reminder_days_before_cf_id]', l(:label_reminder_days_before_cf_id, scope: :start_date_reminder) %>
     <%= number_field_tag 'settings[reminder_days_before_cf_id]', @settings['reminder_days_before_cf_id'], min: 1 %>
+    <%= link_to sprite_icon('add', l(:label_open_reminder_days_before_custom_field_creation_page, scope: :start_date_reminder)),
+                new_custom_field_path(
+                  type: 'IssueCustomField',
+                  custom_field: {
+                    field_format: 'list',
+                    name: l(:label_reminder_days_before_custom_field_name, scope: :start_date_reminder),
+                    multiple: 1,
+                    possible_values: "1\r\n2\r\n3\r\n4\r\n5\r\n7\r\n10\r\n14\r\n20\r\n30"
+                  }
+                ),
+                class: 'icon icon-add icon-only',
+                target: '_blank',
+                title: l(:label_open_reminder_days_before_custom_field_creation_page, scope: :start_date_reminder) %>
   </p>
   <p>
     <%= label_tag 'settings[reminder_target_issue_status_ids]', l(:label_reminder_target_issue_status, scope: :start_date_reminder) %>
@@ -35,6 +59,17 @@
   <p>
     <%= label_tag 'settings[reminder_email_target_user_custom_field_id]', l(:label_reminder_email_target_user_custom_field_id, scope: :start_date_reminder) %>
     <%= number_field_tag 'settings[reminder_email_target_user_custom_field_id]', @settings['reminder_email_target_user_custom_field_id'], min: 1 %>
+    <%= link_to sprite_icon('add', l(:label_open_reminder_email_target_user_custom_field_creation_page, scope: :start_date_reminder)),
+                new_custom_field_path(
+                  type: 'IssueCustomField',
+                  custom_field: {
+                    field_format: 'user',
+                    name: l(:label_reminder_email_target_user_custom_field_name, scope: :start_date_reminder)
+                  }
+                ),
+                class: 'icon icon-add icon-only',
+                target: '_blank',
+                title: l(:label_open_reminder_email_target_user_custom_field_creation_page, scope: :start_date_reminder) %>
   </p>
   <p>
     <%= label_tag 'settings[reminder_delivery_mode]', l(:label_reminder_delivery_mode, scope: :start_date_reminder) %>
