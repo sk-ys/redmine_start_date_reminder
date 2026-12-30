@@ -117,6 +117,14 @@ Execute the following Rake task via cron, Windows Task Scheduler, or other job s
 bundle exec rake start_date_reminder:send_reminders RAILS_ENV=production
 ```
 
+> Note: If Redmine uses `ActiveJob::QueueAdapters::AsyncAdapter`, this plugin sends reminder emails with `deliver_now` during task execution to avoid losing queued emails when the one-shot Rake process exits.
+>
+> You can force immediate delivery regardless of queue adapter by setting:
+>
+> ```sh
+> START_DATE_REMINDER_FORCE_IMMEDIATE=1 bundle exec rake start_date_reminder:send_reminders RAILS_ENV=production
+> ```
+
 ### Linux/macOS (Cron)
 
 Example cron entry (runs every day at 8:00 AM):

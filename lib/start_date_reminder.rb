@@ -1,6 +1,7 @@
 module StartDateReminder
   def self.send_reminders
     base_params = summarize_base_parameters
+    deliver_immediately = should_deliver_immediately?
 
     email_target_types = base_params[:email_target_types]
     if email_target_types.empty?
@@ -71,7 +72,7 @@ module StartDateReminder
 
         if base_params[:delivery_mode] == 'individual'
           target_users.each do |user|
-            if Rails.env.development?
+            if deliver_immediately
               StartDateReminderMailer.remind_start_date(user, [], issue, days_before).deliver_now
             else
               StartDateReminderMailer.remind_start_date(user, [], issue, days_before).deliver_later
@@ -80,7 +81,7 @@ module StartDateReminder
         else
           to_user = target_users.first
           cc_users = target_users[1..-1] || []
-          if Rails.env.development?
+          if deliver_immediately
             StartDateReminderMailer.remind_start_date(to_user, cc_users, issue, days_before).deliver_now
           else
             StartDateReminderMailer.remind_start_date(to_user, cc_users, issue, days_before).deliver_later
@@ -158,5 +159,16 @@ module StartDateReminder
     return [] if custom_field_targets.blank?
     users = User.where(id: Array.wrap(custom_field_targets).map(&:to_i)).to_a
     users.compact.uniq
+  end
+
+  def self.should_deliver_immediately?
+    force_immediate_delivery? ||
+      Rails.env.development? ||
+      Rails.env.test? ||
+      ActiveJob::Base.queue_adapter.is_a?(ActiveJob::QueueAdapters::AsyncAdapter)
+  end
+
+  def self.force_immediate_delivery?
+    %w[1 true yes on].include?(ENV['START_DATE_REMINDER_FORCE_IMMEDIATE'].to_s.downcase)
   end
 end
