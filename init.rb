@@ -4,7 +4,7 @@ Redmine::Plugin.register :redmine_start_date_reminder do
   name 'Redmine Start Date Reminder'
   author 'sk-ys'
   description "This is a Redmine plugin that sends reminder emails when an issue's start date is approaching or has arrived."
-  version '0.1.0'
+  version '0.1.1'
   url 'https://github.com/sk-ys/redmine_start_date_reminder'
   author_url 'https://github.com/sk-ys'
 
